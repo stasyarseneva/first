@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта целей 2026–2027</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+
+:root{--paper:#f4efe6;--paper2:#ece5d8;--ink:#2e2a24;--ink2:#5c5347;--line:#d9cfbd;
+--card:#fbf8f1;--accent:#6f8a4e;--accent-d:#556a3b;--good:#5f7a4a;--danger:#a65a48;
+--now:#7d8b5a;--aug:#b98a4b;--sepoct:#c06f3e;--novdec:#9a5a4a;--winter:#5f7a86;
+--s2027:#7a6f8c;--ongoing:#8a8172;--someday:#a89f8d;}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;
+font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif}
+.wrap{max-width:960px;margin:0 auto;padding:22px 18px 90px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+.sn{font-family:'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif}
+.masthead{border-bottom:2px solid var(--ink);padding-bottom:12px}
+.kick{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+.masthead h1{font-size:29px;margin-top:2px;line-height:1.1}
+.masthead .sub{color:var(--ink2);font-size:14px;margin-top:6px;max-width:660px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;margin:16px 0 6px;border-bottom:1px solid var(--line)}
+.tab{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:13.5px;padding:9px 13px;border:none;background:none;
+color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.topline{display:flex;align-items:center;gap:8px;margin-left:auto}
+.mini{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:12px;color:var(--ink2)}
+.filterbar{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:10px 0 4px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}
+.flab{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);width:86px;flex:none}
+.fbtn{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:12.5px;padding:5px 10px;border:1px solid var(--line);
+background:var(--paper);color:var(--ink2);border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.fbtn:hover{border-color:var(--accent)}
+.fbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fbtn .pd{width:8px;height:8px;border-radius:50%}
+.fbtn .cnt{opacity:.7;font-size:11px}
+.fclear{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11.5px;background:none;border:none;color:var(--danger);cursor:pointer;margin-left:auto;text-decoration:underline}
+.reassure{background:var(--paper2);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 6px 6px 0;font-size:13.5px;color:var(--ink2);margin:14px 0}
+.sectionlab{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+.sectionlab::after{content:"";flex:1;height:1px;background:var(--line)}
+.bigcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.bigcard .lab{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-d);font-weight:700}
+.goaltext{font-size:19px;line-height:1.32;margin-top:6px}
+textarea.goaledit{width:100%;font-family:inherit;font-size:18px;color:var(--ink);background:transparent;border:1px dashed var(--line);border-radius:8px;padding:8px;resize:vertical;margin-top:6px;line-height:1.32}
+.anchor{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;margin-bottom:9px;overflow:hidden}
+.anchorhead{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;cursor:pointer}
+.anchorhead:hover{background:var(--paper2)}
+.anchor .dot{width:11px;height:11px;border-radius:50%;margin-top:6px;flex:none}
+.anchor h3{font-size:16px}
+.anchor .meta{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:12px;color:var(--ink2);margin-top:3px}
+.anchor .prog{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:12px;color:var(--ink2);white-space:nowrap;margin-top:2px;text-align:right}
+.bar{height:5px;background:var(--paper2);border-radius:3px;overflow:hidden;margin-top:6px;min-width:90px}
+.bar>i{display:block;height:100%;background:var(--good)}
+.anchorbody{padding:2px 15px 10px;border-top:1px solid var(--line)}
+.car{color:var(--ink2);font-size:12px}
+.item{display:flex;gap:11px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.item.sub{padding-left:18px;background:rgba(0,0,0,.012)}
+.chk{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:none;border:1.6px solid var(--ink2);border-radius:5px;cursor:pointer;margin-top:2px;background:var(--card);position:relative;transition:.12s}
+.chk.sm{width:16px;height:16px}
+.chk:hover{border-color:var(--accent)}
+.chk:checked{background:var(--good);border-color:var(--good)}
+.chk:checked::after{content:"";position:absolute;left:5.5px;top:2px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.chk.sm:checked::after{left:4.5px;top:1.5px;width:4px;height:8px}
+.pgbox{width:19px;height:19px;flex:none;margin-top:2px;border-radius:5px;border:1.6px solid var(--good);display:flex;align-items:center;justify-content:center;font-size:9px;font-family:'Avenir Next',sans-serif;color:var(--accent-d);font-weight:700;background:#eef1e6}
+.pgbox.full{background:var(--good);color:#fff;border-color:var(--good)}
+.item .body{flex:1;min-width:0}
+.item .ttl{font-size:15.5px;line-height:1.34}
+.item.done .ttl{text-decoration:line-through;color:var(--ink2);opacity:.6}
+.tags{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;color:var(--ink2);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:20px;background:var(--paper2);color:var(--ink2);font-weight:600}
+.pill .pd{width:7px;height:7px;border-radius:50%}
+.plink{color:var(--accent-d);font-style:italic}
+.step{font-size:13px;color:var(--ink2);margin-top:5px;font-style:italic}
+.step b{font-style:normal;color:var(--accent-d);font-weight:600}
+.note{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.rowbtns{display:flex;gap:4px;flex-direction:column;align-items:flex-end}
+.ib{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;background:none;border:1px solid var(--line);color:var(--ink2);border-radius:6px;padding:3px 7px;cursor:pointer;white-space:nowrap}
+.ib:hover{border-color:var(--accent);color:var(--accent-d)}
+.ib.del:hover{border-color:var(--danger);color:var(--danger)}
+.substep{margin:6px 0 2px 18px}
+.addbtn{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:13px;background:#eef1e6;border:1px dashed var(--good);color:var(--accent-d);border-radius:8px;padding:9px 13px;cursor:pointer;width:100%;margin:8px 0;font-weight:600}
+.addbtn:hover{background:#e6ecd9}
+.addsub{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:12px;background:none;border:1px dashed var(--line);color:var(--ink2);border-radius:7px;padding:5px 10px;cursor:pointer;margin:4px 0 8px 18px}
+.addsub:hover{border-color:var(--good);color:var(--accent-d)}
+.empty{color:var(--ink2);font-style:italic;padding:14px 4px;font-size:14px}
+.foot{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11.5px;color:var(--someday);text-align:center;margin-top:26px}
+.hbtn{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11.5px;background:none;border:1px solid var(--line);color:var(--ink2);border-radius:6px;padding:4px 9px;cursor:pointer}
+.hbtn:hover{border-color:var(--accent)}
+.mapwrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}
+.mapsvg{width:100%;height:auto;display:block;touch-action:manipulation}
+.mnode{cursor:pointer}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin-top:12px}
+.detailhead{display:flex;align-items:center;gap:10px;padding:10px 0 4px}
+.detailhead .dd{width:14px;height:14px;border-radius:50%}
+.detailhead h3{font-size:18px}
+.subhz{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:12px 0 2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;transition:.12s}
+.tile:hover{box-shadow:0 2px 10px rgba(60,50,30,.08);transform:translateY(-1px)}
+.tile.open{grid-column:1/-1;cursor:default}
+.tilehead{display:flex;gap:12px;align-items:center}
+.tilehead h3{font-size:16px}
+.tilehead .ts{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:12px;color:var(--ink2);margin-top:2px}
+.nextstep{font-size:13px;color:var(--ink2);margin-top:10px;font-style:italic}
+.nextstep b{font-style:normal;color:var(--accent-d)}
+.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}
+.col{flex:0 0 230px;background:var(--paper2);border-radius:12px;padding:8px;min-height:120px}
+.col.over{outline:2px dashed var(--accent)}
+.colhead{display:flex;align-items:center;gap:8px;padding:4px 6px 8px}
+.colhead .cl{width:5px;height:18px;border-radius:3px}
+.colhead h3{font-size:14px}
+.colhead .cc{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;color:var(--ink2);margin-left:auto}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:7px;cursor:grab}
+.bcard:active{cursor:grabbing}
+.bcard.done{opacity:.55}
+.bcard .bt{font-size:13.5px;line-height:1.3}
+.bcard.done .bt{text-decoration:line-through}
+.bcard .bm{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:10.5px;color:var(--ink2);margin-top:5px;display:flex;align-items:center;gap:5px}
+.bcard .bm .pd{width:7px;height:7px;border-radius:50%}
+.bcardbtns{display:flex;gap:5px;margin-top:7px}
+.hcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.hcard.act{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.hcard h3{font-size:16px}
+.hstat{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.hs{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11.5px;padding:4px 9px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--ink2);cursor:pointer}
+.hs.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.strip{display:flex;gap:4px;margin-top:12px;align-items:flex-end;flex-wrap:wrap}
+.day{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.daydot{width:19px;height:19px;border-radius:5px;border:1px solid var(--line);background:var(--paper)}
+.daydot.on{background:var(--good);border-color:var(--good)}
+.daydot.today{outline:2px solid var(--accent);outline-offset:1px}
+.dayl{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:9px;color:var(--someday)}
+.streak{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:12.5px;color:var(--accent-d);font-weight:700;margin-top:10px}
+.ov{position:fixed;inset:0;background:rgba(46,42,36,.42);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--paper);border-radius:14px;padding:20px;max-width:460px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.modal h3{font-size:19px;margin-bottom:12px}
+.fld{margin-bottom:11px}
+.fld label{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:block;margin-bottom:3px}
+.fld input,.fld select,.fld textarea{width:100%;font-family:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.fld textarea{resize:vertical;min-height:52px}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn{font-family:'Avenir Next','Segoe UI',sans-serif;font-size:14px;padding:9px 16px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.ghost{background:none}
+.btn.dang{color:var(--danger);border-color:var(--danger);margin-right:auto}
+.baktext{width:100%;height:200px;font-family:monospace;font-size:11px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+
+</style></head>
+<body><div id="root"></div>
+<script type="text/babel">
+
+const {useState,useEffect,useRef}=React;
+const SEED=[{"id": 1, "t": "Сохранить хороший сон, более низкий ночной пульс и энергию", "sph": "Самочувствие", "bucket": "habit", "horizon": "ongoing", "step": "Продолжать текущее правило", "note": "Алкоголь заметно ухудшает сон и повышает ночной пульс", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0, "hstatus": "established", "checks": {}}, {"id": 2, "t": "Снизить вес до 60 кг (примерно минус 5 кг)", "sph": "Самочувствие", "bucket": "goal", "horizon": "ongoing", "step": "Зафиксировать стартовый вес и городской минимум движения", "note": "Главная личная цель", "anchor": "G3", "dir": "Тело и энергия", "done": false, "parent": 0}, {"id": 3, "t": "Ввести городской режим движения", "sph": "Самочувствие", "bucket": "habit", "horizon": "sepoct", "step": "Определить минимальный объём на тяжёлую неделю", "note": "Нужно заменить дачную активность", "anchor": "G3", "dir": "Тело и энергия", "done": false, "parent": 0, "hstatus": "active", "checks": {}}, {"id": 4, "t": "Ввести короткую зарядку", "sph": "Самочувствие", "bucket": "habit", "horizon": "novdec", "step": "Выбрать простой комплекс без нагрузки на колени и плечи", "note": "Одна новая привычка за раз", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 5, "t": "Ввести регулярную растяжку", "sph": "Самочувствие", "bucket": "habit", "horizon": "winter", "step": "Выбрать безопасный комплекс", "note": "Не обязана стартовать одновременно с зарядкой", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 6, "t": "Начать витамин D себе и детям каждое утро", "sph": "Здоровье", "bucket": "habit", "horizon": "sepoct", "step": "Уточнить дозировки для каждого", "note": "Сезонная привычка", "anchor": "", "dir": "Медицина", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 7, "t": "Есть 50–70 г чёрной смородины ежедневно", "sph": "Питание", "bucket": "habit", "horizon": "novdec", "step": "Разделить ягоды на удобные порции", "note": "Параллельно освобождает морозилку", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 8, "t": "Профилактический осмотр и чистка зубов для себя", "sph": "Здоровье", "bucket": "commitment", "horizon": "sepoct", "step": "Выбрать клинику и записаться", "note": "Проверить, появилось ли лечение", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 9, "t": "Разобраться с реакцией на ибупрофен", "sph": "Здоровье", "bucket": "research", "horizon": "ongoing", "step": "Зафиксировать реакцию в медицинских заметках", "note": "Аллергия в этом году спокойнее, но реакция сохраняется", "anchor": "", "dir": "Медицина", "done": false, "parent": 0}, {"id": 10, "t": "Пройти разумный чек-ап для себя", "sph": "Здоровье", "bucket": "commitment", "horizon": "winter", "step": "Узнать условия ДМС и записаться к терапевту", "note": "Не сдавать всё подряд без показаний", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 11, "t": "Обновить перманентный макияж бровей", "sph": "Красота и уход", "bucket": "commitment", "horizon": "sepoct", "step": "Выбрать дату и записаться", "note": "", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0}, {"id": 12, "t": "Обновить перманентный макияж губ", "sph": "Красота и уход", "bucket": "commitment", "horizon": "sepoct", "step": "Согласовать интервал с бровями", "note": "", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0}, {"id": 13, "t": "Повторить курс игольчатого RF-лифтинга, 2 процедуры", "sph": "Красота и уход", "bucket": "commitment", "horizon": "winter", "step": "Записаться на консультацию/процедуры", "note": "", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0}, {"id": 14, "t": "Решить, нужна ли биоревитализация", "sph": "Красота и уход", "bucket": "research", "horizon": "winter", "step": "Обсудить с врачом-косметологом", "note": "Не обязательная задача", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0}, {"id": 15, "t": "Муж: консультация по белым пятнам кожи и подтверждение диагноза", "sph": "Здоровье семьи", "bucket": "commitment", "horizon": "sepoct", "step": "Записаться в профильную клинику", "note": "Вероятно витилиго, но диагноз нужен очный", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 16, "t": "Муж: начать и проходить длительный курс лечения кожи", "sph": "Здоровье семьи", "bucket": "goal", "horizon": "ongoing", "step": "Сначала получить диагноз и письменный план", "note": "Отдельная приоритетная линия", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 17, "t": "Муж: стоматологический осмотр и диагностика", "sph": "Здоровье семьи", "bucket": "commitment", "horizon": "sepoct", "step": "Записать хотя бы на первичный осмотр и снимки", "note": "Не ждать боли", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 18, "t": "Муж: общий чек-ап", "sph": "Здоровье семьи", "bucket": "commitment", "horizon": "winter", "step": "Разобраться с ДМС", "note": "Проверить сердечно-сосудистые риски и базовые показатели", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 19, "t": "Старшая: чистка зубов и лечение при необходимости", "sph": "Дети / здоровье", "bucket": "commitment", "horizon": "sepoct", "step": "Выбрать клинику и сопровождать", "note": "", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 20, "t": "Младший: стоматологический осмотр и план лечения", "sph": "Дети / здоровье", "bucket": "commitment", "horizon": "sepoct", "step": "Найти детского стоматолога с опытом сложных случаев", "note": "Первый результат — консультация и план, не всё лечение сразу", "anchor": "G2", "dir": "Медицина", "done": false, "parent": 0}, {"id": 21, "t": "Довнести на ИИС 50 тыс. ₽, довести взнос за 2026 год до 400 тыс. ₽", "sph": "Финансы", "bucket": "commitment", "horizon": "aug", "step": "Перевести 50 тыс. ₽ на ИИС", "note": "Максимальный налоговый вычет", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0}, {"id": 22, "t": "Сохранить личную подушку около 1,2 млн ₽", "sph": "Финансы", "bucket": "goal", "horizon": "ongoing", "step": "Зафиксировать минимальный неприкосновенный остаток", "note": "", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0}, {"id": 23, "t": "Продолжать откладывать 10% всех личных доходов", "sph": "Финансы", "bucket": "habit", "horizon": "ongoing", "step": "Выбрать дату перечисления после каждого дохода", "note": "Налоговый вычет по ИИС тоже направлять сюда", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 24, "t": "Накопления на образование Даши: 20–30 тыс. ₽ в месяц", "sph": "Финансы", "bucket": "habit", "horizon": "ongoing", "step": "Возобновить взносы после двух пропущенных месяцев", "note": "Цель — погасить образовательный кредит", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 25, "t": "До конца августа платить по семейному кредиту 60 тыс. ₽ в месяц", "sph": "Финансы", "bucket": "commitment", "horizon": "aug", "step": "Сделать платежи по плану", "note": "", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0}, {"id": 26, "t": "С сентября распределять около 200 тыс. ₽ в месяц между кредитом и подушкой", "sph": "Финансы", "bucket": "research", "horizon": "aug", "step": "Определить пропорцию: 50 тыс. обязательный платёж, оставшиеся 150 тыс. между досрочным погашением и подушкой", "note": "", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0}, {"id": 27, "t": "Определить целевой размер общей семейной подушки", "sph": "Финансы", "bucket": "research", "horizon": "sepoct", "step": "Посчитать 3–6 месяцев обязательных семейных расходов", "note": "", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0}, {"id": 28, "t": "Решить, наращивать ли кэш сверх текущих ~100 тыс. ₽", "sph": "Финансы", "bucket": "research", "horizon": "winter", "step": "Определить назначение кэша: резерв, покупки или инвестиции", "note": "", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0}, {"id": 29, "t": "Установить годовой лимит расходов на дачу", "sph": "Финансы", "bucket": "research", "horizon": "winter", "step": "Составить бюджет проектов 2027 и потолок семейного финансирования", "note": "Не финансировать все мечты одновременно", "anchor": "G4", "dir": "Финансы", "done": false, "parent": 0}, {"id": 30, "t": "Поездка к бабушке с детьми", "sph": "Семья", "bucket": "commitment", "horizon": "now", "step": "Уточнить даты, билеты/маршрут и бытовые нужды бабушки", "note": "Семейный долг и важная встреча, бабушке 89 лет", "anchor": "", "dir": "Семья и близкие", "done": false, "parent": 0}, {"id": 31, "t": "При необходимости помочь бабушке по квартире и покупкам", "sph": "Семья", "bucket": "commitment", "horizon": "now", "step": "До поездки спросить, что требуется", "note": "", "anchor": "", "dir": "Семья и близкие", "done": false, "parent": 0}, {"id": 32, "t": "Подготовить учебное место младшему", "sph": "Дети", "bucket": "commitment", "horizon": "aug", "step": "Определить размеры и купить/заказать стол, тумбу и хранение", "note": "", "anchor": "", "dir": "Дети и школа", "done": false, "parent": 0}, {"id": 33, "t": "Закупить всё по школьному списку", "sph": "Дети", "bucket": "commitment", "horizon": "aug", "step": "Проверить список и составить закупку", "note": "", "anchor": "", "dir": "Дети и школа", "done": false, "parent": 0}, {"id": 34, "t": "Обеспечить мягкую адаптацию младшего к первому классу", "sph": "Дети", "bucket": "goal", "horizon": "sepoct", "step": "Согласовать рабочий режим на сентябрь", "note": "", "anchor": "", "dir": "Дети и школа", "done": false, "parent": 0}, {"id": 35, "t": "Выбрать кружки младшему", "sph": "Дети", "bucket": "research", "horizon": "sepoct", "step": "Собрать расписания школьных и внешних кружков", "note": "Не перегружать сразу", "anchor": "", "dir": "Дети и школа", "done": false, "parent": 0}, {"id": 36, "t": "Сходить на пробное занятие по спортивной гимнастике", "sph": "Дети", "bucket": "commitment", "horizon": "sepoct", "step": "Узнать расписание и записаться на пробное", "note": "", "anchor": "", "dir": "Дети и школа", "done": false, "parent": 0}, {"id": 37, "t": "Решить, нужен ли английский младшему", "sph": "Дети", "bucket": "research", "horizon": "winter", "step": "Посмотреть нагрузку и формат занятий", "note": "", "anchor": "", "dir": "Дети и школа", "done": false, "parent": 0}, {"id": 38, "t": "Поддерживать контакт со старшей в период колледжа", "sph": "Дети", "bucket": "habit", "horizon": "ongoing", "step": "Договориться о спокойном регулярном контакте", "note": "", "anchor": "", "dir": "Дети и школа", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 39, "t": "Чаще выбираться с младшим на мероприятия", "sph": "Семья / впечатления", "bucket": "habit", "horizon": "ongoing", "step": "Составить список театров, цирков, музеев и выбрать первое событие", "note": "", "anchor": "G6", "dir": "Дети и школа", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 40, "t": "Создать больше времени вдвоём с мужем вне быта и дачи", "sph": "Отношения", "bucket": "habit", "horizon": "ongoing", "step": "Запланировать один простой выход вдвоём", "note": "Не ждать большой поездки", "anchor": "G6", "dir": "Семья и близкие", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 41, "t": "Найти источник живого интереса на осень и зиму", "sph": "Отдых", "bucket": "research", "horizon": "sepoct", "step": "Составить 10 вариантов и выбрать 1–2 на пробу", "note": "", "anchor": "G6", "dir": "Свет и впечатления", "done": false, "parent": 0}, {"id": 42, "t": "Планировать больше впечатлений в тёмный сезон", "sph": "Отдых", "bucket": "goal", "horizon": "ongoing", "step": "Запланировать первое событие заранее", "note": "Защитный контур от режима «работа–дом–темнота»", "anchor": "G6", "dir": "Свет и впечатления", "done": false, "parent": 0}, {"id": 43, "t": "Поездка с мужем из зимы в лето", "sph": "Отдых", "bucket": "dream", "horizon": "someday", "step": "Определить длительность, возможный месяц, бюджет и с кем оставить детей/собаку", "note": "Давняя мечта", "anchor": "", "dir": "Свет и впечатления", "done": false, "parent": 0}, {"id": 44, "t": "Купить сапы или надувную лодку для Волги", "sph": "Отдых", "bucket": "dream", "horizon": "s2027", "step": "Сравнить формат использования, хранение, безопасность и бюджет", "note": "", "anchor": "", "dir": "Свет и впечатления", "done": false, "parent": 0}, {"id": 45, "t": "Качественно реализовать модуль метрик в продукте", "sph": "Работа", "bucket": "goal", "horizon": "ongoing", "step": "Зафиксировать границы первой версии и критерии готовности", "note": "Главный рабочий проект", "anchor": "G1", "dir": "Работа и карьера", "done": false, "parent": 0}, {"id": 46, "t": "Не допустить хронического когнитивного перегруза", "sph": "Работа", "bucket": "goal", "horizon": "ongoing", "step": "Определить максимум часов сложной работы в день", "note": "", "anchor": "G1", "dir": "Работа и карьера", "done": false, "parent": 0}, {"id": 47, "t": "Сформулировать «достаточно хорошо» для первой версии", "sph": "Работа", "bucket": "research", "horizon": "now", "step": "Согласовать MVP/Definition of Done", "note": "Защита от перфекционизма", "anchor": "G1", "dir": "Работа и карьера", "done": false, "parent": 0}, {"id": 48, "t": "Формализовать роль owner направления", "sph": "Карьера", "bucket": "goal", "horizon": "winter", "step": "Собрать фактическую ответственность и результаты, инициировать разговор", "note": "Обсудить полномочия, должность и компенсацию", "anchor": "G5", "dir": "Работа и карьера", "done": false, "parent": 0}, {"id": 49, "t": "Подготовиться к возможным изменениям в компании", "sph": "Карьера", "bucket": "habit", "horizon": "ongoing", "step": "Собрать список результатов по проектам", "note": "Страховка, не план немедленного ухода", "anchor": "G5", "dir": "Работа и карьера", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 50, "t": "Определить направление развития после текущего проекта", "sph": "Карьера", "bucket": "research", "horizon": "winter", "step": "После прояснения роли оценить BI / продуктовую аналитику / DE", "note": "", "anchor": "G5", "dir": "Работа и карьера", "done": false, "parent": 0}, {"id": 51, "t": "Сохранить частичные регулярные подработки без перегруза", "sph": "Работа", "bucket": "habit", "horizon": "ongoing", "step": "На поездке брать только необходимый объём", "note": "", "anchor": "", "dir": "Работа и карьера", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 52, "t": "Завершить корыто второй половины парковки", "sph": "Дача / парковка", "bucket": "seasonal", "horizon": "aug", "step": "Разметить и докопать вторую половину", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 53, "t": "Определиться с бордюрами: нужны ли, где, какие и когда ставить", "sph": "Дача / парковка", "bucket": "research", "horizon": "aug", "step": "Зафиксировать конструкцию парковки и водоотведения", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 54, "t": "Закупить и уложить песок", "sph": "Дача / парковка", "bucket": "seasonal", "horizon": "aug", "step": "Посчитать объём и заказать первую партию", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 55, "t": "Закупить и уложить основной щебень", "sph": "Дача / парковка", "bucket": "seasonal", "horizon": "sepoct", "step": "После песчаного слоя заказать нужный объём", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 56, "t": "Сделать верхний слой из мелкого щебня с уклоном", "sph": "Дача / парковка", "bucket": "seasonal", "horizon": "sepoct", "step": "Определить отметки уклона", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 57, "t": "Купить виброплиту", "sph": "Дача / инструменты", "bucket": "commitment", "horizon": "aug", "step": "Выбрать модель и купить", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 58, "t": "Углубить канаву вдоль забора для стока с парковки", "sph": "Дача / вода", "bucket": "seasonal", "horizon": "aug", "step": "Определить направление и конечную отметку стока", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 59, "t": "Решить, нужен ли дренажный колодец и трубы", "sph": "Дача / вода", "bucket": "research", "horizon": "sepoct", "step": "Оценить объём воды и место колодца", "note": "Временный вариант: колодец без труб", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 60, "t": "Сделать актуальный план участка с размерами", "sph": "Дача / проектирование", "bucket": "goal", "horizon": "now", "step": "Снять ключевые размеры и нанести существующие объекты", "note": "Основа всех следующих проектов", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 61, "t": "Спроектировать навес и расположение свай", "sph": "Дача / навес", "bucket": "goal", "horizon": "sepoct", "step": "Зафиксировать габариты, привязку, уклон крыши и сетку свай", "note": "Сам навес вероятнее в 2027", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 62, "t": "Решить, вкручивать ли сваи в 2026 году", "sph": "Дача / навес", "bucket": "research", "horizon": "sepoct", "step": "После проекта оценить деньги и сроки", "note": "", "anchor": "GD", "dir": "Дача", "done": false, "parent": 0}, {"id": 63, "t": "Точечно выровнять проблемные места участка", "sph": "Дача / участок", "bucket": "seasonal", "horizon": "sepoct", "step": "Определить 2–3 самые мешающие зоны", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 64, "t": "Не делать новых посадок в 2026 году", "sph": "Дача / посадки", "bucket": "research", "horizon": "ongoing", "step": "Не покупать новые растения без необходимости", "note": "Ограничение нагрузки", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 65, "t": "Выбрать цвет стен по двум пробникам", "sph": "Дача / дом", "bucket": "seasonal", "horizon": "aug", "step": "Сделать выкрасы и посмотреть при разном освещении", "note": "Первый белый оттенок не нравится", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 66, "t": "Покрасить стены в выбранном объёме", "sph": "Дача / дом", "bucket": "seasonal", "horizon": "sepoct", "step": "После выбора оттенка заказать большое ведро", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 67, "t": "Доделать лестницу: шлифовка и лак ступеней", "sph": "Дача / дом", "bucket": "seasonal", "horizon": "winter", "step": "Оценить объём шлифовки и купить материалы", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 68, "t": "Покрасить косоуры и подступенки в белый", "sph": "Дача / дом", "bucket": "seasonal", "horizon": "winter", "step": "Подготовить поверхности", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 69, "t": "Сделать нормальную кухонную мойку", "sph": "Дача / кухня", "bucket": "research", "horizon": "someday", "step": "Измерить место и проверить воду/слив", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 70, "t": "Решить вопрос с посудомойкой", "sph": "Дача / кухня", "bucket": "research", "horizon": "someday", "step": "Проверить место, электричество, воду и слив", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 71, "t": "Решить, переставлять или менять холодильник", "sph": "Дача / кухня", "bucket": "research", "horizon": "someday", "step": "Снять размеры и оценить текущий холодильник", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 72, "t": "Пересадить взрослые кусты смородины", "sph": "Дача / сад", "bucket": "seasonal", "horizon": "sepoct", "step": "Подготовить новые посадочные места заранее", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 73, "t": "Укрыть ежевику на зиму", "sph": "Дача / сад", "bucket": "seasonal", "horizon": "novdec", "step": "Подготовить материал и пригнуть побеги до хрупкости", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 74, "t": "Срезать ремонтантную малину", "sph": "Дача / сад", "bucket": "seasonal", "horizon": "novdec", "step": "Выбрать схему одного урожая и срезать почти до земли", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 75, "t": "Отключить, слить и занести насос в тёплый дом", "sph": "Дача / консервация", "bucket": "seasonal", "horizon": "novdec", "step": "Внести в календарь по прогнозу ночных температур", "note": "Критичная сезонная задача", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 76, "t": "Устройство террасы у дома", "sph": "Дача 2027", "bucket": "dream", "horizon": "s2027", "step": "Включить в генплан и определить размеры", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 77, "t": "Строительство навеса", "sph": "Дача 2027", "bucket": "goal", "horizon": "s2027", "step": "Завершить проект и смету", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 78, "t": "Проложить дорожки", "sph": "Дача 2027", "bucket": "dream", "horizon": "s2027", "step": "После генплана определить приоритетные маршруты", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 79, "t": "Сделать аккуратные высокие грядки", "sph": "Дача 2027", "bucket": "dream", "horizon": "s2027", "step": "Определить количество, место и культуры", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 80, "t": "Оформить костровую зону", "sph": "Дача 2027", "bucket": "dream", "horizon": "s2027", "step": "Выбрать безопасное место на генплане", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 81, "t": "Поставить каркасный бассейн", "sph": "Дача 2027", "bucket": "dream", "horizon": "s2027", "step": "Определить место, основание и реальную востребованность", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 82, "t": "Пройти скачанный курс по ландшафтному дизайну", "sph": "Дача / обучение", "bucket": "goal", "horizon": "winter", "step": "Посмотреть структуру курса и назначить первый урок", "note": "Практический, а не декоративный курс", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 83, "t": "Сделать черновой генплан участка", "sph": "Дача / проектирование", "bucket": "goal", "horizon": "winter", "step": "После базовых модулей курса собрать план зон и этапов", "note": "Должен включать навес, террасу, дорожки, грядки, костровую зону, бассейн, хозблок", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 84, "t": "Перестроить или заменить хозблок, добавить мастерскую", "sph": "Дача / долгий горизонт", "bucket": "dream", "horizon": "someday", "step": "Определить требования к хранению и мастерской", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 85, "t": "Решить судьбу старого дома / дома-бани", "sph": "Дача / долгий горизонт", "bucket": "dream", "horizon": "someday", "step": "Оценить состояние и сценарии использования", "note": "", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 86, "t": "Возможное строительство большого дома", "sph": "Дача / долгий горизонт", "bucket": "dream", "horizon": "someday", "step": "Сначала определить потребность, сценарий участка и финансовую достижимость", "note": "Мечта, не активный проект", "anchor": "", "dir": "Дача", "done": false, "parent": 0}, {"id": 87, "t": "Спроектировать и заказать шкаф в прихожую", "sph": "Квартира", "bucket": "goal", "horizon": "winter", "step": "Провести инвентаризацию вещей и замерить нишу", "note": "Сейчас временный шкаф создаёт бардак", "anchor": "", "dir": "Квартира и быт", "done": false, "parent": 0}, {"id": 88, "t": "Оформить зону под телевизором и убрать старый стеллаж", "sph": "Квартира", "bucket": "goal", "horizon": "winter", "step": "Найти старые планы и определить функции хранения", "note": "", "anchor": "", "dir": "Квартира и быт", "done": false, "parent": 0}, {"id": 89, "t": "Переработать часть замороженной смородины и освободить морозилку", "sph": "Домашние запасы", "bucket": "seasonal", "horizon": "winter", "step": "Выбрать один простой формат: соус, джем, морс или порционные заготовки", "note": "Часть запаса уйдёт на ежедневные порции с ноября", "anchor": "", "dir": "Квартира и быт", "done": false, "parent": 0}, {"id": 90, "t": "Снизить фоновую тревогу из-за ситуации в стране", "sph": "Психологическое состояние", "bucket": "habit", "horizon": "ongoing", "step": "Определить один режим чтения новостей", "note": "Цель не убедить себя, что всё хорошо, а не жить постоянно в ожидании катастрофы", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}, {"id": 91, "t": "Создать ограниченный семейный контур готовности к резким изменениям", "sph": "Безопасность", "bucket": "research", "horizon": "winter", "step": "Составить короткий список реалистичных сценариев и минимальных действий", "note": "", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0}, {"id": 92, "t": "Организовать уход за собакой на время поездки к бабушке", "sph": "Собака", "bucket": "commitment", "horizon": "now", "step": "Подтвердить, кто остаётся с собакой и режим ухода", "note": "", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0}, {"id": 93, "t": "Использовать прогулки с собакой как часть осеннего движения", "sph": "Собака / движение", "bucket": "habit", "horizon": "ongoing", "step": "Определить одну прогулку, которая будет твоей", "note": "", "anchor": "", "dir": "Тело и энергия", "done": false, "parent": 0, "hstatus": "idle", "checks": {}}];
+const DIRS={"Тело и энергия":"#6f8a4e","Медицина":"#b5623c","Финансы":"#b8933f",
+ "Семья и близкие":"#9d5f78","Дети и школа":"#4f7d6b","Свет и впечатления":"#cf9740",
+ "Работа и карьера":"#5c7a93","Дача":"#7a6f8c","Квартира и быт":"#8a8172"};
+const DIRORDER=Object.keys(DIRS);
+const HZ={now:{l:"Сейчас · июль",v:"--now",o:0},aug:{l:"Август",v:"--aug",o:1},
+ sepoct:{l:"Сентябрь–октябрь",v:"--sepoct",o:2},novdec:{l:"Ноябрь–декабрь",v:"--novdec",o:3},
+ winter:{l:"Зима",v:"--winter",o:4},s2027:{l:"Сезон 2027",v:"--s2027",o:5},
+ ongoing:{l:"Постоянно · фон",v:"--ongoing",o:6},someday:{l:"Когда-нибудь",v:"--someday",o:7}};
+const HZORDER=Object.keys(HZ).sort((a,b)=>HZ[a].o-HZ[b].o);
+const BUCK={commitment:{l:"Обязательство",c:"--sepoct"},goal:{l:"Цель",c:"--now"},
+ habit:{l:"Привычка",c:"--winter"},seasonal:{l:"Сезонное · дача",c:"--aug"},
+ research:{l:"Решить · изучить",c:"--s2027"},dream:{l:"Мечта",c:"--someday"}};
+const BUCKORDER=["goal","commitment","habit","seasonal","research","dream"];
+const ANCH={G1:"Работа без перегруза",G2:"Медицина семьи",G3:"Вес и движение",
+ G4:"Финансовая система",G5:"Роль owner (зима)",G6:"Свет и впечатления",GD:"Дача: основание парковки"};
+const ANCHNOTE={G1:"Модуль метрик качественно — и не отдать ему всю энергию",
+ G2:"Муж (кожа, зубы, чек-ап), дети, ты. Отдельный приоритет, не фон",
+ G3:"Устойчивый тренд вниз; движение заменяет дачную активность",
+ G4:"Правила с сентября, размер подушки, лимит на дачу",
+ G5:"Разговор о зоне ответственности и компенсации — зимой",
+ G6:"1–2 события в месяц против режима «работа–дом–темнота»",
+ GD:"Корыто, песок, щебень, водоотведение — до конца сезона"};
+const ACTIVE_ANCH=["G1","G2","G3","G4","GD","G6"];
+const ANCHDIR={G1:"Работа и карьера",G2:"Медицина",G3:"Тело и энергия",G4:"Финансы",G5:"Работа и карьера",G6:"Свет и впечатления",GD:"Дача"};
+const HSTAT={idle:"не начата",active:"ввожу",established:"закрепилась",paused:"пауза"};
+const cvar=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const KEY="goalmap_v4",OLD="goalmap_v3";
+const store={get:async k=>{try{const v=localStorage.getItem(k);return v?{value:v}:null;}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+const todayStr=()=>{const d=new Date();return d.toISOString().slice(0,10);};
+const dayStr=off=>{const d=new Date();d.setDate(d.getDate()-off);return d.toISOString().slice(0,10);};
+function streak(checks){checks=checks||{};let start=0;if(!checks[dayStr(0)])start=1;let n=0;
+ for(let i=start;i<400;i++){if(checks[dayStr(i)])n++;else break;}return n;}
+
+// structure helpers
+const kidsOf=(items,id)=>items.filter(x=>x.parent===id);
+const parentOf=(items,it)=>items.find(x=>x.id===it.parent);
+const hasKids=(items,it)=>items.some(x=>x.parent===it.id);
+const isLeaf=(items,it)=>!hasKids(items,it);
+const effDir=(items,it)=>{if(it.parent){const p=parentOf(items,it);return p?p.dir:it.dir;}return it.dir;};
+const effBucket=(items,it)=>{if(it.parent){const p=parentOf(items,it);return p?p.bucket:it.bucket;}return it.bucket;};
+const effAnchor=(items,it)=>{if(it.parent){const p=parentOf(items,it);return p?(p.anchor||""):"";}return it.anchor||"";};
+const leafDone=(items,it)=>{if(isLeaf(items,it))return it.done;const k=kidsOf(items,it.id);return k.length>0&&k.every(x=>x.done);};
+
+function useStore(){
+ const [items,setItems]=useState(SEED);
+ const [goal,setGoal]=useState("Пройти насыщенную осень без выгорания: закрыть школу, медицину, финансы и дачу — не отдав всю энергию работе, оставив место для сна, движения и света.");
+ const [ready,setReady]=useState(false);
+ useEffect(()=>{(async()=>{
+   let loaded=false;
+   try{const g=await store.get(KEY);if(g&&g.value){const o=JSON.parse(g.value);
+     if(o.items)setItems(o.items);if(o.goal)setGoal(o.goal);loaded=true;}}catch(e){}
+   if(!loaded){try{const g=await store.get(OLD);if(g&&g.value){const o=JSON.parse(g.value);
+     if(o.items){const mig=o.items.map(x=>({parent:0,...x,...(x.bucket==='habit'?{hstatus:x.hstatus||'idle',checks:x.checks||{}}:{})}));
+       setItems(mig);}if(o.goal)setGoal(o.goal);}}catch(e){}}
+   setReady(true);})()},[]);
+ const persist=n=>{try{store.set(KEY,JSON.stringify(n));}catch(e){}};
+ const commit=(ni,ng)=>persist({items:ni??items,goal:ng??goal});
+ const update=(id,patch)=>setItems(p=>{const n=p.map(x=>x.id===id?{...x,...patch}:x);commit(n);return n;});
+ const toggle=id=>setItems(p=>{const n=p.map(x=>x.id===id?{...x,done:!x.done}:x);commit(n);return n;});
+ const remove=id=>setItems(p=>{const n=p.filter(x=>x.id!==id&&x.parent!==id);commit(n);return n;});
+ const add=f=>setItems(p=>{const id=Math.max(0,...p.map(x=>x.id))+1;
+   let base={id,done:false,anchor:"",parent:0,dir:DIRORDER[0],bucket:"goal",horizon:"aug",step:"",note:"",...f};
+   if(base.parent){const par=p.find(x=>x.id===base.parent);if(par){base.dir=par.dir;base.bucket=par.bucket;}}
+   const n=[...p,base];commit(n);return n;});
+ const setGoalP=v=>{setGoal(v);commit(null,v);};
+ const reset=()=>setItems(p=>{const n=p.map(x=>({...x,done:false}));commit(n);return n;});
+ const importAll=arr=>setItems(()=>{commit(arr);return arr;});
+ return {items,update,toggle,remove,add,goal,setGoal:setGoalP,ready,reset,importAll};
+}
+
+function Modal({init,onSave,onClose,onDelete}){
+ const sub=!!init.parent;const [f,setF]=useState(init);const set=(k,v)=>setF(p=>({...p,[k]:v}));
+ return (<div className="ov" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
+   <h3>{init.id?(sub?"Редактировать подзадачу":"Редактировать пункт"):(sub?"Новая подзадача":"Новый пункт")}</h3>
+   <div className="fld"><label>Название</label><input value={f.t} onChange={e=>set('t',e.target.value)} placeholder="Что нужно сделать" autoFocus/></div>
+   {!sub&&<div className="fld"><label>Направление</label><select value={f.dir} onChange={e=>set('dir',e.target.value)}>
+     {DIRORDER.map(d=><option key={d} value={d}>{d}</option>)}</select></div>}
+   {!sub&&<div className="fld"><label>Тип</label><select value={f.bucket} onChange={e=>set('bucket',e.target.value)}>
+     {BUCKORDER.map(b=><option key={b} value={b}>{BUCK[b].l}</option>)}</select></div>}
+   <div className="fld"><label>Когда · горизонт</label><select value={f.horizon} onChange={e=>set('horizon',e.target.value)}>
+     {HZORDER.map(h=><option key={h} value={h}>{HZ[h].l}</option>)}</select></div>
+   <div className="fld"><label>Первый шаг / детали</label><input value={f.step||""} onChange={e=>set('step',e.target.value)} placeholder="С чего начать"/></div>
+   <div className="fld"><label>Заметка</label><textarea value={f.note||""} onChange={e=>set('note',e.target.value)} placeholder="Условия, зависимости, комментарий"/></div>
+   {sub&&<div className="mini">Подзадача наследует направление и тип цели.</div>}
+   <div className="mbtns">
+     {init.id&&<button className="btn dang" onClick={()=>{if(confirm("Удалить? Подзадачи тоже удалятся.")){onDelete(init.id);onClose();}}}>Удалить</button>}
+     <button className="btn ghost" onClick={onClose}>Отмена</button>
+     <button className="btn primary" onClick={()=>{if(!f.t.trim())return;onSave(f);onClose();}}>Сохранить</button>
+   </div></div></div>);
+}
+const blank=o=>({t:"",dir:DIRORDER[0],horizon:"aug",bucket:"goal",step:"",note:"",parent:0,...o});
+
+// simple leaf/sub row
+function Row({items,it,s,onEdit,parentLabel,sub}){
+ return (<div className={"item"+(it.done?" done":"")+(sub?" sub":"")}>
+  <input type={"checkbox"} className={"chk"+(sub?" sm":"")} checked={it.done} onChange={()=>s.toggle(it.id)}/>
+  <div className="body"><div className="ttl">{it.t}</div>
+    <div className="tags">
+      {!sub&&<span className="pill"><span className="pd" style={{background:cvar(BUCK[effBucket(items,it)].c)}}></span>{BUCK[effBucket(items,it)].l}</span>}
+      {!sub&&<span className="pill"><span className="pd" style={{background:DIRS[effDir(items,it)]||'#999'}}></span>{effDir(items,it)}</span>}
+      {parentLabel&&<span className="plink">↳ {parentLabel}</span>}
+      <span>· {HZ[it.horizon].l}</span></div>
+    {!it.done&&it.step&&<div className="step"><b>{sub?"Детали:":"Первый шаг:"}</b> {it.step}</div>}
+    {!it.done&&it.note&&<div className="note">{it.note}</div>}</div>
+  <div className="rowbtns"><button className="ib" onClick={()=>onEdit(it)}>ред.</button>
+    <button className="ib del" onClick={()=>{if(confirm("Удалить?"))s.remove(it.id)}}>✕</button></div>
+ </div>);
+}
+
+// top-level goal with expandable subtasks
+function GoalBlock({items,it,s,onEdit,onAdd}){
+ const kids=kidsOf(items,it.id);const has=kids.length>0;
+ const [open,setOpen]=useState(false);
+ const dn=kids.filter(k=>k.done).length;const full=has&&dn===kids.length;
+ return (<div>
+  <div className={"item"+((!has&&it.done)?" done":"")}>
+    {has
+      ? <div className={"pgbox"+(full?" full":"")}>{dn}/{kids.length}</div>
+      : <input type="checkbox" className="chk" checked={it.done} onChange={()=>s.toggle(it.id)}/>}
+    <div className="body">
+      <div className="ttl" style={{cursor:has?'pointer':'default'}} onClick={()=>has&&setOpen(o=>!o)}>
+        {has&&<span className="car">{open?"▾ ":"▸ "}</span>}{it.t}</div>
+      <div className="tags">
+        <span className="pill"><span className="pd" style={{background:cvar(BUCK[it.bucket].c)}}></span>{BUCK[it.bucket].l}</span>
+        <span className="pill"><span className="pd" style={{background:DIRS[it.dir]||'#999'}}></span>{it.dir}</span>
+        <span>· {HZ[it.horizon].l}</span>{has&&<span>· {kids.length} подзадач</span>}</div>
+      {!leafDone(items,it)&&it.step&&<div className="step"><b>Первый шаг:</b> {it.step}</div>}
+      {it.note&&<div className="note">{it.note}</div>}</div>
+    <div className="rowbtns"><button className="ib" onClick={()=>onEdit(it)}>ред.</button>
+      <button className="ib del" onClick={()=>{if(confirm("Удалить пункт и его подзадачи?"))s.remove(it.id)}}>✕</button></div>
+  </div>
+  {has&&open&&kids.map(k=><Row key={k.id} items={items} it={k} s={s} onEdit={onEdit} sub={true}/>)}
+  {(open||!has)&&<button className="addsub" onClick={()=>onAdd(blank({parent:it.id,horizon:it.horizon}))}>+ подзадача</button>}
+ </div>);
+}
+
+function FilterBar({items,fB,fD,setFB,setFD}){
+ const leaves=items.filter(x=>isLeaf(items,x));
+ const bCount=b=>leaves.filter(x=>(fD==='all'||effDir(items,x)===fD)&&(b==='all'||effBucket(items,x)===b)).length;
+ const dCount=d=>leaves.filter(x=>(fB==='all'||effBucket(items,x)===fB)&&(d==='all'||effDir(items,x)===d)).length;
+ const active=fB!=='all'||fD!=='all';
+ return (<div className="filterbar">
+   <div className="frow"><span className="flab">Функция</span>
+     <button className={"fbtn"+(fB==='all'?" on":"")} onClick={()=>setFB('all')}>Все <span className="cnt">{bCount('all')}</span></button>
+     {BUCKORDER.map(b=>(<button key={b} className={"fbtn"+(fB===b?" on":"")} onClick={()=>setFB(fB===b?'all':b)}>
+       <span className="pd" style={{background:cvar(BUCK[b].c)}}></span>{BUCK[b].l} <span className="cnt">{bCount(b)}</span></button>))}</div>
+   <div className="frow"><span className="flab">Направление</span>
+     <button className={"fbtn"+(fD==='all'?" on":"")} onClick={()=>setFD('all')}>Все <span className="cnt">{dCount('all')}</span></button>
+     {DIRORDER.map(d=>(<button key={d} className={"fbtn"+(fD===d?" on":"")} onClick={()=>setFD(fD===d?'all':d)}>
+       <span className="pd" style={{background:DIRS[d]}}></span>{d} <span className="cnt">{dCount(d)}</span></button>))}
+     {active&&<button className="fclear" onClick={()=>{setFB('all');setFD('all')}}>сбросить фильтр</button>}</div>
+ </div>);
+}
+
+// ---- Habit tracker widgets ----
+function HabitStrip({it,s}){
+ const checks=it.checks||{};const days=[];for(let i=13;i>=0;i--)days.push(dayStr(i));
+ const wd=['вс','пн','вт','ср','чт','пт','сб'];
+ return (<div><div className="strip">{days.map(d=>{const dt=new Date(d);
+   return (<div className="day" key={d} onClick={()=>{const c={...checks};if(c[d])delete c[d];else c[d]=1;s.update(it.id,{checks:c});}}>
+     <div className={"daydot"+(checks[d]?" on":"")+(d===dayStr(0)?" today":"")}></div>
+     <div className="dayl">{dt.getDate()}</div></div>);})}</div>
+   <div className="streak">🔥 серия: {streak(checks)} дн. · всего отмечено: {Object.keys(checks).length}</div></div>);
+}
+function HabitsTab({s}){
+ const habits=s.items.filter(x=>x.bucket==='habit');
+ const order={active:0,idle:1,established:2,paused:3};
+ const sorted=[...habits].sort((a,b)=>(order[a.hstatus||'idle'])-(order[b.hstatus||'idle']));
+ return (<div>
+  <div className="reassure">Привычки отдельно от задач: у каждой статус и дневник. Правило — «ввожу» держи одну за раз.
+   Отмечай день кликом; серия показывает, сколько дней подряд получается.</div>
+  {sorted.map(h=>{const st=h.hstatus||'idle';
+   return (<div className={"hcard"+(st==='active'?" act":"")} key={h.id}>
+     <div style={{display:'flex',alignItems:'flex-start',gap:10}}>
+       <div style={{flex:1}}><h3>{h.t}</h3>
+         {h.step&&<div className="step" style={{marginTop:4}}><b>Первый шаг:</b> {h.step}</div>}</div>
+       <button className="ib" onClick={()=>s.remove(h.id)&&null}>✕</button></div>
+     <div className="hstat">{Object.keys(HSTAT).map(k=>(
+       <button key={k} className={"hs"+(st===k?" on":"")} onClick={()=>s.update(h.id,{hstatus:k})}>{HSTAT[k]}</button>))}</div>
+     {(st==='active'||st==='established')&&<HabitStrip it={h} s={s}/>}
+   </div>);})}
+  <button className="addbtn" onClick={()=>s.add(blank({bucket:'habit',dir:'Тело и энергия',horizon:'ongoing',hstatus:'active',checks:{}}))}>+ добавить привычку</button>
+ </div>);
+}
+
+// ---- Cockpit ----
+function Cockpit({s,fB,fD,onEdit,onAdd}){
+ const {items,goal,setGoal}=s;
+ const [edit,setEdit]=useState(false);
+ const [openA,setOpenA]=useState({});
+ const activeHabits=items.filter(x=>x.bucket==='habit'&&x.hstatus==='active');
+ const leaves=items.filter(x=>isLeaf(items,x));
+ const matchLeaf=x=>(fB==='all'||effBucket(items,x)===fB)&&(fD==='all'||effDir(items,x)===fD);
+ const nowItems=leaves.filter(x=>x.horizon==='now'&&matchLeaf(x));
+ const augItems=leaves.filter(x=>x.horizon==='aug'&&matchLeaf(x));
+ const anchLeaves=g=>leaves.filter(x=>effAnchor(items,x)===g);
+ const prog=g=>{const a=anchLeaves(g);return {dn:a.filter(x=>x.done).length,tot:a.length};};
+ const topOfAnchor=g=>items.filter(x=>x.parent===0&&x.anchor===g);
+ const plabel=x=>x.parent?((parentOf(items,x)||{}).t||"").slice(0,28):null;
+ return (<div>
+  <div className="reassure">Верхний экран — только фокус. Всё записано и не денется. Нажми на якорную цель, чтобы
+   заглянуть внутрь и добавить шаг. (Фильтр действует на списки шагов и состав целей.)</div>
+  <div className="sectionlab">Большая цель сезона</div>
+  <div className="bigcard"><div className="lab">Зачем всё это</div>
+   {edit?<textarea className="goaledit" rows={3} value={goal} autoFocus onChange={e=>setGoal(e.target.value)} onBlur={()=>setEdit(false)}/>
+     :<div className="goaltext" style={{cursor:'text'}} onClick={()=>setEdit(true)}>{goal}</div>}
+   <div className="mini" style={{marginTop:6}}>нажми, чтобы переписать под себя</div></div>
+  <div className="sectionlab">Якорные цели · нажми, чтобы раскрыть</div>
+  {ACTIVE_ANCH.map(g=>{const p=prog(g),pct=p.tot?Math.round(p.dn/p.tot*100):0,op=openA[g];const tops=topOfAnchor(g);
+    return (<div className="anchor" key={g}>
+      <div className="anchorhead" onClick={()=>setOpenA(o=>({...o,[g]:!o[g]}))}>
+        <span className="dot" style={{background:cvar('--accent')}}></span>
+        <div style={{flex:1}}><h3><span className="car">{op?"▾ ":"▸ "}</span>{ANCH[g]}</h3>
+          <div className="meta">{ANCHNOTE[g]}</div><div className="bar"><i style={{width:pct+'%'}}></i></div></div>
+        <div className="prog">{p.dn}/{p.tot}</div></div>
+      {op&&<div className="anchorbody">
+        {tops.length===0&&<div className="empty">Пока нет пунктов — добавь первый.</div>}
+        {tops.map(it=><GoalBlock key={it.id} items={items} it={it} s={s} onEdit={onEdit} onAdd={onAdd}/>)}
+        <button className="addbtn" onClick={()=>onAdd(blank({anchor:g,dir:ANCHDIR[g]}))}>+ добавить в «{ANCH[g]}»</button>
+      </div>}
+    </div>);})}
+  <div className="anchor" style={{opacity:.72}}><div className="anchorhead" style={{cursor:'default'}}>
+    <span className="dot" style={{background:cvar('--winter')}}></span>
+    <div style={{flex:1}}><h3>{ANCH.G5}</h3><div className="meta">{ANCHNOTE.G5} · сейчас не грузит</div></div></div></div>
+  <div className="sectionlab">Привычка в фокусе</div>
+  {activeHabits.length===0&&<div className="bigcard"><div className="mini">Ни одна привычка не в статусе «ввожу». Открой вкладку «Привычки» и выбери одну.</div></div>}
+  {activeHabits.map(h=>(<div className="bigcard" key={h.id}><div className="lab">Ввожу сейчас · одна за раз</div>
+    <div className="goaltext" style={{fontSize:17}}>{h.t}</div>
+    {h.step&&<div className="step" style={{marginTop:6}}><b>Первый шаг:</b> {h.step}</div>}
+    <HabitStrip it={h} s={s}/></div>))}
+  <div className="sectionlab">Ближайшие шаги · июль</div>
+  <div className="bigcard" style={{padding:'4px 16px'}}>
+    {nowItems.length===0&&<div className="empty">Нет пунктов под этот фильтр</div>}
+    {nowItems.map(it=><Row key={it.id} items={items} it={it} s={s} onEdit={onEdit} parentLabel={plabel(it)}/>)}
+    <button className="addbtn" onClick={()=>onAdd(blank({horizon:'now'}))}>+ добавить в «сейчас»</button></div>
+  <div className="sectionlab">Как вернёшься · август</div>
+  <div className="bigcard" style={{padding:'4px 16px'}}>
+    {augItems.length===0&&<div className="empty">Нет пунктов под этот фильтр</div>}
+    {augItems.map(it=><Row key={it.id} items={items} it={it} s={s} onEdit={onEdit} parentLabel={plabel(it)}/>)}
+    <button className="addbtn" onClick={()=>onAdd(blank({horizon:'aug'}))}>+ добавить в «август»</button></div>
+ </div>);
+}
+
+function wrap2(str){const w=str.split(' ');if(w.length<2)return [str];let a='',b='';
+ w.forEach(x=>{if(a.length<=b.length&&a.length<11)a+=(a?' ':'')+x;else b+=(b?' ':'')+x;});return b?[a,b]:[a];}
+function Mindmap({s,fB,fD,onEdit,onAdd}){
+ const {items}=s;const [selLocal,setSel]=useState("Медицина");const sel=fD!=='all'?fD:selLocal;
+ const W=900,H=560,cx=450,cy=280,R=205;
+ const nodes=DIRORDER.map((d,i)=>{const ang=(-90+i*(360/DIRORDER.length))*Math.PI/180;return {d,x:cx+R*Math.cos(ang),y:cy+R*Math.sin(ang)};});
+ const leaves=items.filter(x=>isLeaf(items,x));
+ const cnt=d=>{const a=leaves.filter(x=>effDir(items,x)===d);return {dn:a.filter(x=>x.done).length,tot:a.length};};
+ const tops=items.filter(x=>x.parent===0&&x.dir===sel&&(fB==='all'||x.bucket===fB));
+ const byHz={};tops.forEach(x=>{(byHz[x.horizon]=byHz[x.horizon]||[]).push(x);});
+ return (<div>
+  <div className="reassure">Направления вокруг большой цели. Нажми кружок — снизу раскроется состав; у целей внутри
+   разворачиваются подзадачи. Фильтр по функции сужает то, что видно.</div>
+  <div className="mapwrap"><svg viewBox={"0 0 "+W+" "+H} className="mapsvg">
+    {nodes.map(n=>{const on=n.d===sel;return <line key={"l"+n.d} x1={cx} y1={cy} x2={n.x} y2={n.y} stroke={on?DIRS[n.d]:cvar('--line')} strokeWidth={on?3:2}/>;})}
+    <circle cx={cx} cy={cy} r={64} fill={cvar('--ink')}/>
+    <text x={cx} y={cy-6} textAnchor="middle" fill={cvar('--paper')} fontSize="13" fontWeight="700" fontFamily="Avenir Next,sans-serif">Осень без</text>
+    <text x={cx} y={cy+11} textAnchor="middle" fill={cvar('--paper')} fontSize="13" fontWeight="700" fontFamily="Avenir Next,sans-serif">выгорания</text>
+    <text x={cx} y={cy+28} textAnchor="middle" fill="#b7c08f" fontSize="10" fontFamily="Avenir Next,sans-serif">большая цель</text>
+    {nodes.map(n=>{const c=cnt(n.d),on=n.d===sel,lines=wrap2(n.d);
+      return (<g key={n.d} className="mnode" onClick={()=>setSel(n.d)}>
+        {on&&<circle cx={n.x} cy={n.y} r={48} fill="none" stroke={DIRS[n.d]} strokeWidth={2} opacity={.4}/>}
+        <circle cx={n.x} cy={n.y} r={40} fill={DIRS[n.d]} stroke={on?cvar('--ink'):'none'} strokeWidth={on?2:0}/>
+        {lines.map((ln,i)=><text key={i} x={n.x} y={n.y-4+i*13-(lines.length-1)*6} textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700" fontFamily="Avenir Next,sans-serif">{ln}</text>)}
+        <text x={n.x} y={n.y+(lines.length>1?20:12)} textAnchor="middle" fill="rgba(255,255,255,.85)" fontSize="10" fontFamily="Avenir Next,sans-serif">{c.dn}/{c.tot}</text>
+      </g>);})}
+  </svg></div>
+  <div className="detail">
+    <div className="detailhead"><span className="dd" style={{background:DIRS[sel]}}></span><h3>{sel}</h3>
+      <span className="mini" style={{marginLeft:'auto'}}>{cnt(sel).dn}/{cnt(sel).tot} сделано</span></div>
+    {tops.length===0&&<div className="empty">Нет пунктов под этот фильтр</div>}
+    {HZORDER.filter(h=>byHz[h]).map(h=>(<div key={h}><div className="subhz">{HZ[h].l}</div>
+      {byHz[h].map(it=><GoalBlock key={it.id} items={items} it={it} s={s} onEdit={onEdit} onAdd={onAdd}/>)}</div>))}
+    <button className="addbtn" onClick={()=>onAdd(blank({dir:sel}))}>+ добавить в «{sel}»</button></div>
+ </div>);
+}
+
+function Ring({pct,color,size=54}){const r=size/2-5,c=2*Math.PI*r;
+ return (<svg width={size} height={size}><circle cx={size/2} cy={size/2} r={r} fill="none" stroke={cvar('--paper2')} strokeWidth="6"/>
+   <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c*(1-pct/100)} transform={"rotate(-90 "+size/2+" "+size/2+")"}/>
+   <text x={size/2} y={size/2+4} textAnchor="middle" fontSize="13" fontWeight="700" fill={cvar('--ink')} fontFamily="Avenir Next,sans-serif">{pct}%</text></svg>);}
+function Tiles({s,fB,fD,onEdit,onAdd}){
+ const {items}=s;const [open,setOpen]=useState(null);
+ const leaves=items.filter(x=>isLeaf(items,x));
+ const dirsShown=DIRORDER.filter(d=>(fD==='all'||fD===d)&&leaves.some(x=>effDir(items,x)===d&&(fB==='all'||effBucket(items,x)===fB)));
+ return (<div>
+  <div className="reassure">Статус по каждому фронту: кольцо — сколько сделано (по подзадачам), снизу — ближайший шаг.
+   Нажми плитку, чтобы раскрыть и работать с целями и подзадачами.</div>
+  {dirsShown.length===0&&<div className="empty">Нет пунктов под этот фильтр</div>}
+  <div className="tiles">
+   {dirsShown.map(d=>{const dl=leaves.filter(x=>effDir(items,x)===d&&(fB==='all'||effBucket(items,x)===fB));
+     const dn=dl.filter(x=>x.done).length;const pct=dl.length?Math.round(dn/dl.length*100):0;
+     const next=dl.find(x=>!x.done&&x.step);const isopen=open===d;
+     const tops=items.filter(x=>x.parent===0&&x.dir===d&&(fB==='all'||x.bucket===fB));
+     return (<div key={d} className={"tile"+(isopen?" open":"")} onClick={()=>!isopen&&setOpen(d)}>
+       <div className="tilehead"><Ring pct={pct} color={DIRS[d]}/>
+         <div style={{flex:1}}><h3>{d}</h3><div className="ts">{dn} из {dl.length} готово</div></div>
+         {isopen&&<button className="ib" onClick={e=>{e.stopPropagation();setOpen(null)}}>свернуть</button>}</div>
+       {!isopen&&next&&<div className="nextstep"><b>Дальше:</b> {next.step}</div>}
+       {!isopen&&!next&&<div className="nextstep">— всё отмечено или без шага —</div>}
+       {isopen&&<div style={{marginTop:8}}>
+         {tops.map(it=><GoalBlock key={it.id} items={items} it={it} s={s} onEdit={onEdit} onAdd={onAdd}/>)}
+         <button className="addbtn" onClick={e=>{e.stopPropagation();onAdd(blank({dir:d}))}}>+ добавить в «{d}»</button></div>}
+     </div>);})}
+  </div></div>);
+}
+
+function Board({s,fB,fD,onEdit,onAdd}){
+ const {items,update}=s;const [over,setOver]=useState(null);const drag=useRef(null);
+ const leaves=items.filter(x=>isLeaf(items,x)&&(fB==='all'||effBucket(items,x)===fB)&&(fD==='all'||effDir(items,x)===fD));
+ const plabel=x=>x.parent?((parentOf(items,x)||{}).t||"").slice(0,26):null;
+ return (<div>
+  <div className="reassure">Планирование во времени. Карточки — это цели без подзадач и отдельные шаги-подзадачи.
+   Перетащи в другую колонку, чтобы перенести срок (на телефоне — «ред.»). Фильтр действует на все колонки.</div>
+  <div className="board">
+   {HZORDER.map(h=>{const l=leaves.filter(x=>x.horizon===h);const dn=l.filter(x=>x.done).length;
+     return (<div key={h} className={"col"+(over===h?" over":"")}
+       onDragOver={e=>{e.preventDefault();setOver(h)}} onDragLeave={()=>setOver(o=>o===h?null:o)}
+       onDrop={e=>{e.preventDefault();setOver(null);if(drag.current!=null)update(drag.current,{horizon:h})}}>
+       <div className="colhead"><span className="cl" style={{background:cvar(HZ[h].v)}}></span><h3>{HZ[h].l}</h3><span className="cc">{dn}/{l.length}</span></div>
+       {l.map(it=>(<div key={it.id} className={"bcard"+(it.done?" done":"")} draggable onDragStart={()=>drag.current=it.id} onDragEnd={()=>drag.current=null}>
+         <div className="bt">{plabel(it)?"↳ ":""}{it.t}</div>
+         <div className="bm"><span className="pd" style={{background:DIRS[effDir(items,it)]||'#999'}}></span>{plabel(it)||effDir(items,it)}</div>
+         <div className="bcardbtns"><button className="ib" onClick={()=>s.toggle(it.id)}>{it.done?'↺':'✓'}</button>
+           <button className="ib" onClick={()=>onEdit(it)}>ред.</button></div></div>))}
+       <button className="addbtn" style={{padding:'7px',fontSize:12}} onClick={()=>onAdd(blank({horizon:h}))}>+</button>
+     </div>);})}
+  </div></div>);
+}
+
+function ByType({s,fB,fD,onEdit,onAdd}){
+ const {items}=s;const [hideDone,setHideDone]=useState(false);
+ const tops=items.filter(x=>x.parent===0&&(fB==='all'||x.bucket===fB)&&(fD==='all'||x.dir===fD));
+ const leaves=items.filter(x=>isLeaf(items,x)&&(fB==='all'||effBucket(items,x)===fB)&&(fD==='all'||effDir(items,x)===fD));
+ const dn=leaves.filter(x=>x.done).length;
+ return (<div>
+  <div className="reassure">По функции. Обязательства ставишь в календарь, целей держишь мало, привычку вводишь по одной,
+   мечты защищены. Отмечено: {dn} из {leaves.length} (по подзадачам, под фильтром).</div>
+  <div style={{textAlign:'right',marginBottom:8}}><button className="ib" onClick={()=>setHideDone(v=>!v)}>{hideDone?'показать сделанные':'скрыть сделанные'}</button></div>
+  {tops.length===0&&<div className="empty">Нет пунктов под этот фильтр</div>}
+  {BUCKORDER.map(b=>{let l=tops.filter(x=>x.bucket===b);if(hideDone)l=l.filter(x=>!leafDone(items,x));if(!l.length)return null;
+    return (<div key={b}><div className="sectionlab"><span className="pill"><span className="pd" style={{background:cvar(BUCK[b].c)}}></span>{BUCK[b].l}</span></div>
+      <div className="bigcard" style={{padding:'4px 16px'}}>
+        {l.map(it=><GoalBlock key={it.id} items={items} it={it} s={s} onEdit={onEdit} onAdd={onAdd}/>)}
+        <button className="addbtn" onClick={()=>onAdd(blank({bucket:b}))}>+ добавить «{BUCK[b].l.toLowerCase()}»</button></div>
+    </div>);})}
+ </div>);
+}
+
+function Backup({s,onClose}){
+ const [txt,setTxt]=useState(JSON.stringify({items:s.items,goal:s.goal},null,1));
+ const dl=()=>{try{const b=new Blob([txt],{type:'application/json'});const u=URL.createObjectURL(b);
+   const a=document.createElement('a');a.href=u;a.download='карта_целей_бэкап.json';a.click();URL.revokeObjectURL(u);}catch(e){alert('Скачивание недоступно — скопируй текст вручную.');}};
+ const imp=()=>{try{const o=JSON.parse(txt);if(o.items){s.importAll(o.items);if(o.goal)s.setGoal(o.goal);alert('Данные загружены.');onClose();}}catch(e){alert('Не получилось разобрать JSON.');}};
+ return (<div className="ov" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
+   <h3>Бэкап и восстановление</h3>
+   <div className="mini" style={{marginBottom:8}}>Данные хранятся внутри артефакта. Скачай копию, чтобы не потерять или перенести. Можно вставить сюда JSON и загрузить обратно.</div>
+   <textarea className="baktext" value={txt} onChange={e=>setTxt(e.target.value)}/>
+   <div className="mbtns"><button className="btn dang" onClick={imp}>Загрузить из текста</button>
+     <button className="btn ghost" onClick={onClose}>Закрыть</button>
+     <button className="btn primary" onClick={dl}>Скачать .json</button></div></div></div>);
+}
+
+function App(){
+ const s=useStore();const [tab,setTab]=useState('now');const [modal,setModal]=useState(null);
+ const [bak,setBak]=useState(false);const [fB,setFB]=useState('all');const [fD,setFD]=useState('all');
+ if(!s.ready)return <div className="wrap"><div className="mini">Загружаю…</div></div>;
+ const leaves=s.items.filter(x=>isLeaf(s.items,x));const dn=leaves.filter(x=>x.done).length;
+ const onEdit=it=>setModal({mode:'edit',data:it});
+ const onAdd=init=>setModal({mode:'add',data:blank({...(fB!=='all'&&!init.parent?{bucket:fB}:{}),...(fD!=='all'&&!init.parent?{dir:fD}:{}),...init})});
+ const T=[['now','Сейчас'],['map','Майндмэп'],['dirs','Направления'],['board','Доска'],['type','По типам'],['habits','Привычки']];
+ return (<div className="wrap">
+  <div className="masthead"><div className="kick">Личная карта · 2026–2027</div><h1>Цели, планы и что делать сейчас</h1>
+    <div className="sub">Живая карта: цели с подзадачами, трекер привычек, планирование во времени. Всё сохраняется — добавляй и меняй.</div></div>
+  <div className="tabs">{T.map(([k,l])=><button key={k} className={"tab"+(tab===k?" on":"")} onClick={()=>setTab(k)}>{l}</button>)}
+    <span className="topline"><span className="mini">{dn}/{leaves.length} ✓</span>
+      <button className="hbtn" onClick={()=>setBak(true)}>бэкап</button>
+      <button className="hbtn" onClick={()=>{if(confirm("Снять все отметки?"))s.reset()}}>сброс</button></span></div>
+  {tab!=='habits'&&<FilterBar items={s.items} fB={fB} fD={fD} setFB={setFB} setFD={setFD}/>}
+  {tab==='now'&&<Cockpit s={s} fB={fB} fD={fD} onEdit={onEdit} onAdd={onAdd}/>}
+  {tab==='map'&&<Mindmap s={s} fB={fB} fD={fD} onEdit={onEdit} onAdd={onAdd}/>}
+  {tab==='dirs'&&<Tiles s={s} fB={fB} fD={fD} onEdit={onEdit} onAdd={onAdd}/>}
+  {tab==='board'&&<Board s={s} fB={fB} fD={fD} onEdit={onEdit} onAdd={onAdd}/>}
+  {tab==='type'&&<ByType s={s} fB={fB} fD={fD} onEdit={onEdit} onAdd={onAdd}/>}
+  {tab==='habits'&&<HabitsTab s={s}/>}
+  <div className="foot">Всё сохраняется между сессиями · делай бэкап время от времени · «отложено» не значит «отменено»</div>
+  {modal&&<Modal init={modal.data} onClose={()=>setModal(null)} onDelete={id=>s.remove(id)}
+    onSave={f=>{if(modal.mode==='edit')s.update(f.id,f);else s.add(f);}}/>}
+  {bak&&<Backup s={s} onClose={()=>setBak(false)}/>}
+ </div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script></body></html>

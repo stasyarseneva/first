@@ -511,12 +511,14 @@ function Backup({s,onClose}){
  const [txt,setTxt]=useState(JSON.stringify({items:s.items,goal:s.goal},null,1));
  const dl=()=>{try{const b=new Blob([txt],{type:'application/json'});const u=URL.createObjectURL(b);
    const a=document.createElement('a');a.href=u;a.download='карта_целей_бэкап.json';a.click();URL.revokeObjectURL(u);}catch(e){alert('Скачивание недоступно — скопируй текст вручную.');}};
+ const fileImp=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.items)throw 0;if(!confirm('Заменить текущие данные карты данными из файла «'+f.name+'»?'))return;s.importAll(o.items);if(o.goal)s.setGoal(o.goal);alert('Данные загружены из файла.');onClose();}catch(err){alert('Не получилось разобрать JSON в файле.');}};r.readAsText(f);e.target.value='';};
  const imp=()=>{try{const o=JSON.parse(txt);if(o.items){s.importAll(o.items);if(o.goal)s.setGoal(o.goal);alert('Данные загружены.');onClose();}}catch(e){alert('Не получилось разобрать JSON.');}};
  return (<div className="ov" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
    <h3>Бэкап и восстановление</h3>
-   <div className="mini" style={{marginBottom:8}}>Данные хранятся внутри артефакта. Скачай копию, чтобы не потерять или перенести. Можно вставить сюда JSON и загрузить обратно.</div>
+   <div className="mini" style={{marginBottom:8}}>Данные хранятся внутри артефакта. Скачай копию, чтобы не потерять или перенести. Восстановить: загрузи файл .json кнопкой ниже или вставь JSON в поле и нажми «Загрузить из текста».</div>
    <textarea className="baktext" value={txt} onChange={e=>setTxt(e.target.value)}/>
    <div className="mbtns"><button className="btn dang" onClick={imp}>Загрузить из текста</button>
+     <label className="btn primary" style={{cursor:'pointer'}}>Загрузить файл .json<input type="file" accept=".json,application/json" style={{display:'none'}} onChange={fileImp}/></label>
      <button className="btn ghost" onClick={onClose}>Закрыть</button>
      <button className="btn primary" onClick={dl}>Скачать .json</button></div></div></div>);
 }
